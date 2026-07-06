@@ -280,3 +280,28 @@ void menuStock(Libro *inventario, int cantidad) {
         }
     }
 }
+void reportes(Libro *inventario, int cantidad) {
+    int opcion;
+    printf("\n--- REPORTES ---\n");
+    printf("1. Libros agotados (Stock 0)\n2. Libros con stock bajo\nSeleccione opcion: ");
+    if(scanf("%d", &opcion) != 1) { limpiarBuffer(); return; }
+    limpiarBuffer();
+
+    if (opcion == 1) {
+        printf("\n-- LIBROS AGOTADOS --\n");
+        for (int i = 0; i < cantidad; i++) {
+            if (inventario[i].stock == 0) printf("- %s (Codigo: %s)\n", inventario[i].titulo, inventario[i].codigo_libro);
+        }
+    } else if (opcion == 2) {
+        int limite;
+        printf("Ingrese umbral de stock bajo: ");
+        scanf("%d", &limite);
+        limpiarBuffer();
+        printf("\n-- STOCK MENOR A %d --\n", limite);
+        for (int i = 0; i < cantidad; i++) {
+            if (inventario[i].stock < limite) {
+                printf("- %s | Stock: %d\n", inventario[i].titulo, inventario[i].stock);
+            }
+        }
+    }
+}
