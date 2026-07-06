@@ -31,7 +31,6 @@ void actualizarStock(Libro *inventario, int cantidad);
 void menuStock(Libro *inventario, int cantidad);
 void reportes(Libro *inventario, int cantidad);
 
-
 void cargarDesdeCSV(Libro **inventario, int *cantidad);
 void guardarEnCSV(Libro *inventario, int cantidad);
 
