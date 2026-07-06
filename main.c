@@ -48,4 +48,9 @@ int main() {
                 printf("Opcion invalida. Intente nuevamente.\n");
         }
     } while (opcion != 9);
-    
+    if (inventario != NULL) {
+        free(inventario);
+    }
+
+    return 0;
+}
