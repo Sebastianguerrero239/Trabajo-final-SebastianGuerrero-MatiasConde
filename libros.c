@@ -231,4 +231,19 @@ void eliminarLibro(Libro **inventario, int *cantidad) {
         printf("Libro no encontrado.\n");
         return;
     }
-    
+    printf("Seguro que desea eliminar '%s'? (S/N): ", (*inventario)[index].titulo);
+    char conf;
+    scanf("%c", &conf);
+    limpiarBuffer();
+
+    if (conf == 'S' || conf == 's') {
+        for (int i = index; i < *cantidad - 1; i++) {
+            (*inventario)[i] = (*inventario)[i + 1];
+        }
+        (*cantidad)--;
+        *inventario = realloc(*inventario, (*cantidad) * sizeof(Libro));
+        printf("Libro eliminado.\n");
+    } else {
+        printf("Operacion cancelada.\n");
+    }
+}
