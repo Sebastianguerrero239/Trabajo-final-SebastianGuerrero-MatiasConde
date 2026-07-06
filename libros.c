@@ -83,3 +83,152 @@ void guardarEnCSV(Libro *inventario, int cantidad) {
     fclose(archivo);
     printf("Cambios guardados correctamente en libros.csv.\n");
 }
+void registrarLibro(Libro **inventario, int *cantidad) {
+    Libro nuevo;
+    printf("\n--- REGISTRAR LIBRO ---\n");
+
+    do {
+        printf("Codigo del libro (unico, alfanumerico, sin espacios, 1-15 carac.): ");
+        fgets(nuevo.codigo_libro, sizeof(nuevo.codigo_libro), stdin);
+        removerSaltoLinea(nuevo.codigo_libro);
+        if (!validarCodigoAlfanumerico(nuevo.codigo_libro) || existeCodigo(*inventario, *cantidad, nuevo.codigo_libro) != -1) {
+            printf("Codigo invalido o ya existe. Intente de nuevo.\n");
+        } else break;
+    } while (1);
+
+    do {
+        printf("Titulo: ");
+        fgets(nuevo.titulo, sizeof(nuevo.titulo), stdin);
+        removerSaltoLinea(nuevo.titulo);
+    } while (strlen(nuevo.titulo) == 0);
+
+    printf("Clasificacion (novela, ciencia, etc.): ");
+    fgets(nuevo.clasificacion, sizeof(nuevo.clasificacion), stdin);
+    removerSaltoLinea(nuevo.clasificacion);
+
+    do {
+        printf("Autor principal: ");
+        fgets(nuevo.autor_principal, sizeof(nuevo.autor_principal), stdin);
+        removerSaltoLinea(nuevo.autor_principal);
+    } while (strlen(nuevo.autor_principal) == 0);
+
+    do {
+        printf("ISBN (unico): ");
+        fgets(nuevo.isbn, sizeof(nuevo.isbn), stdin);
+        removerSaltoLinea(nuevo.isbn);
+        if (strlen(nuevo.isbn) == 0 || existeISBN(*inventario, *cantidad, nuevo.isbn) != -1) {
+            printf("ISBN invalido o ya existe. Intente de nuevo.\n");
+        } else break;
+    } while (1);
+
+    do {
+        printf("Stock disponible: ");
+        if (scanf("%d", &nuevo.stock) != 1 || nuevo.stock < 0) {
+            printf("El stock debe ser un numero mayor o igual a 0.\n");
+            limpiarBuffer();
+        } else {
+            limpiarBuffer();
+            break;
+        }
+    } while (1);
+
+    *inventario = realloc(*inventario, (*cantidad + 1) * sizeof(Libro));
+    (*inventario)[*cantidad] = nuevo;
+    (*cantidad)++;
+    printf("Libro registrado exitosamente.\n");
+}
+
+void listarLibros(Libro *inventario, int cantidad) {
+    if (cantidad == 0) {
+        printf("\nNo hay libros registrados.\n");
+        return;
+    }
+    printf("\n--- LISTADO DE LIBROS ---\n");
+    printf("%-15s %-30s %-20s %-25s %-15s %-5s\n", "CODIGO", "TITULO", "CLASIFICACION", "AUTOR", "ISBN", "STOCK");
+    for (int i = 0; i < cantidad; i++) {
+        printf("%-15s %-30.30s %-20.20s %-25.25s %-15s %-5d\n",
+               inventario[i].codigo_libro, inventario[i].titulo, inventario[i].clasificacion,
+               inventario[i].autor_principal, inventario[i].isbn, inventario[i].stock);
+    }
+}
+
+void buscarLibro(Libro *inventario, int cantidad) {
+    if (cantidad == 0) {
+        printf("Inventario vacio.\n");
+        return;
+    }
+    int opcion;
+    char termino[100];
+    printf("\n--- BUSCAR LIBRO ---\n");
+    printf("1. Por Codigo\n2. Por Titulo\n3. Por Clasificacion\n4. Por Autor\n5. Por ISBN\nSeleccione opcion: ");
+    scanf("%d", &opcion);
+    limpiarBuffer();
+
+    printf("Ingrese termino de busqueda: ");
+    fgets(termino, sizeof(termino), stdin);
+    removerSaltoLinea(termino);
+
+    int encontrado = 0;
+    for (int i = 0; i < cantidad; i++) {
+        int match = 0;
+        switch (opcion) {
+            case 1: if (strcmp(inventario[i].codigo_libro, termino) == 0) match = 1; break;
+            case 2: if (strstr(inventario[i].titulo, termino) != NULL) match = 1; break;
+            case 3: if (strstr(inventario[i].clasificacion, termino) != NULL) match = 1; break;
+            case 4: if (strstr(inventario[i].autor_principal, termino) != NULL) match = 1; break;
+            case 5: if (strcmp(inventario[i].isbn, termino) == 0) match = 1; break;
+            default: printf("Opcion invalida.\n"); return;
+        }
+        if (match) {
+            printf("\nEncontrado:\nCodigo: %s | Titulo: %s | Autor: %s | ISBN: %s | Stock: %d\n",
+                   inventario[i].codigo_libro, inventario[i].titulo, inventario[i].autor_principal, inventario[i].isbn, inventario[i].stock);
+            encontrado = 1;
+        }
+    }
+    if (!encontrado) printf("No se encontraron coincidencias.\n");
+}
+
+void actualizarLibro(Libro *inventario, int cantidad) {
+    char codigo[16];
+    printf("\nIngrese el codigo del libro a actualizar: ");
+    fgets(codigo, sizeof(codigo), stdin);
+    removerSaltoLinea(codigo);
+
+    int index = existeCodigo(inventario, cantidad, codigo);
+    if (index == -1) {
+        printf("Libro no encontrado.\n");
+        return;
+    }
+
+    printf("Libro actual: %s - %s\n", inventario[index].codigo_libro, inventario[index].titulo);
+    printf("Ingrese nuevo titulo (o Enter para mantener el actual): ");
+    char temp[100];
+    fgets(temp, sizeof(temp), stdin);
+    removerSaltoLinea(temp);
+    if (strlen(temp) > 0) strcpy(inventario[index].titulo, temp);
+
+    printf("Ingrese nuevo ISBN (o Enter para mantener el actual): ");
+    fgets(temp, sizeof(temp), stdin);
+    removerSaltoLinea(temp);
+    if (strlen(temp) > 0) {
+        if (existeISBN(inventario, cantidad, temp) == -1) {
+            strcpy(inventario[index].isbn, temp);
+        } else {
+            printf("Error: Ese ISBN ya pertenece a otro libro. No se modifico.\n");
+        }
+    }
+    printf("Actualizacion completada.\n");
+}
+
+void eliminarLibro(Libro **inventario, int *cantidad) {
+    char codigo[16];
+    printf("\nIngrese el codigo del libro a eliminar: ");
+    fgets(codigo, sizeof(codigo), stdin);
+    removerSaltoLinea(codigo);
+
+    int index = existeCodigo(*inventario, *cantidad, codigo);
+    if (index == -1) {
+        printf("Libro no encontrado.\n");
+        return;
+    }
+    
