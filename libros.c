@@ -247,3 +247,36 @@ void eliminarLibro(Libro **inventario, int *cantidad) {
         printf("Operacion cancelada.\n");
     }
 }
+void menuStock(Libro *inventario, int cantidad) {
+    int opcion;
+    printf("\n--- GESTION DE STOCK ---\n");
+    printf("1. Consultar Stock (Todos los libros)\n2. Actualizar Stock (Manual)\nSeleccione opcion: ");
+    if(scanf("%d", &opcion) != 1) { limpiarBuffer(); return; }
+    limpiarBuffer();
+
+    if (opcion == 1) {
+        listarLibros(inventario, cantidad);
+    } else if (opcion == 2) {
+        char codigo[16];
+        printf("Codigo del libro: ");
+        fgets(codigo, sizeof(codigo), stdin);
+        removerSaltoLinea(codigo);
+
+        int idx = existeCodigo(inventario, cantidad, codigo);
+        if (idx != -1) {
+            int variacion;
+            printf("Stock actual de '%s': %d\n", inventario[idx].titulo, inventario[idx].stock);
+            printf("Ingrese valor a sumar o restar (ej. 5 o -3): ");
+            scanf("%d", &variacion);
+            limpiarBuffer();
+            if (inventario[idx].stock + variacion < 0) {
+                printf("Error: El stock no puede quedar en negativo.\n");
+            } else {
+                inventario[idx].stock += variacion;
+                printf("Nuevo stock: %d\n", inventario[idx].stock);
+            }
+        } else {
+            printf("Libro no encontrado.\n");
+        }
+    }
+}
