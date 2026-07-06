@@ -65,3 +65,21 @@ void cargarDesdeCSV(Libro **inventario, int *cantidad) {
     fclose(archivo);
     printf("Datos cargados correctamente: %d libros.\n", *cantidad);
 }
+void guardarEnCSV(Libro *inventario, int cantidad) {
+    FILE *archivo = fopen("libros.csv", "w");
+    if (!archivo) {
+        printf("Error: No se pudo guardar el archivo.\n");
+        return;
+    }
+    for (int i = 0; i < cantidad; i++) {
+        fprintf(archivo, "%s,%s,%s,%s,%s,%d\n",
+                inventario[i].codigo_libro,
+                inventario[i].titulo,
+                inventario[i].clasificacion,
+                inventario[i].autor_principal,
+                inventario[i].isbn,
+                inventario[i].stock);
+    }
+    fclose(archivo);
+    printf("Cambios guardados correctamente en libros.csv.\n");
+}
