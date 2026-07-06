@@ -33,3 +33,35 @@ int validarCodigoAlfanumerico(const char *codigo) {
     }
     return 1;
 }
+
+void cargarDesdeCSV(Libro **inventario, int *cantidad) {
+    FILE *archivo = fopen("libros.csv", "r");
+    if (!archivo) {
+        printf("No se encontro un archivo previo. Se iniciara un inventario nuevo.\n");
+        return;
+    }
+
+    char linea[300];
+    while (fgets(linea, sizeof(linea), archivo)) {
+        removerSaltoLinea(linea);
+        Libro nuevoLibro;
+        char *token = strtok(linea, ",");
+        if (token) strcpy(nuevoLibro.codigo_libro, token);
+        token = strtok(NULL, ",");
+        if (token) strcpy(nuevoLibro.titulo, token);
+        token = strtok(NULL, ",");
+        if (token) strcpy(nuevoLibro.clasificacion, token);
+        token = strtok(NULL, ",");
+        if (token) strcpy(nuevoLibro.autor_principal, token);
+        token = strtok(NULL, ",");
+        if (token) strcpy(nuevoLibro.isbn, token);
+        token = strtok(NULL, ",");
+        if (token) nuevoLibro.stock = atoi(token);
+
+        *inventario = realloc(*inventario, (*cantidad + 1) * sizeof(Libro));
+        (*inventario)[*cantidad] = nuevoLibro;
+        (*cantidad)++;
+    }
+    fclose(archivo);
+    printf("Datos cargados correctamente: %d libros.\n", *cantidad);
+}
