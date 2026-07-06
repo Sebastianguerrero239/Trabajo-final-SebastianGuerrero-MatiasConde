@@ -19,3 +19,20 @@ void removerSaltoLinea(char *cadena);
 int existeCodigo(Libro *inventario, int cantidad, const char *codigo);
 int existeISBN(Libro *inventario, int cantidad, const char *isbn);
 int validarCodigoAlfanumerico(const char *codigo);
+void registrarLibro(Libro **inventario, int *cantidad);
+void listarLibros(Libro *inventario, int cantidad);
+void buscarLibro(Libro *inventario, int cantidad);
+void actualizarLibro(Libro *inventario, int cantidad);
+void eliminarLibro(Libro **inventario, int *cantidad);
+
+
+void consultarStock(Libro *inventario, int cantidad);
+void actualizarStock(Libro *inventario, int cantidad);
+void menuStock(Libro *inventario, int cantidad);
+void reportes(Libro *inventario, int cantidad);
+
+
+void cargarDesdeCSV(Libro **inventario, int *cantidad);
+void guardarEnCSV(Libro *inventario, int cantidad);
+
+#endif
