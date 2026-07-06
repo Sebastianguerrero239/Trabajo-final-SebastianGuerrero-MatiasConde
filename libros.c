@@ -18,3 +18,18 @@ int existeCodigo(Libro *inventario, int cantidad, const char *codigo) {
     }
     return -1;
 }
+int existeISBN(Libro *inventario, int cantidad, const char *isbn) {
+    for (int i = 0; i < cantidad; i++) {
+        if (strcmp(inventario[i].isbn, isbn) == 0) return i;
+    }
+    return -1;
+}
+
+int validarCodigoAlfanumerico(const char *codigo) {
+    int len = strlen(codigo);
+    if (len < 1 || len > 15) return 0;
+    for (int i = 0; i < len; i++) {
+        if (isspace(codigo[i]) || !isalnum(codigo[i])) return 0;
+    }
+    return 1;
+}
